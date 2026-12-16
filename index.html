@@ -1,11 +1,12 @@
 <!doctype html>
 <html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Backchat 1.1 · TwirlyAI</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Backchat">
+<title>Backchat 1.2 · TwirlyAI</title>
 <style>
 *{box-sizing:border-box}body{--ink:#192339;--mint:#70dfca;--red:#ff715e;margin:0;background:#fff6df;color:var(--ink);font:16px system-ui,sans-serif;text-align:center}
 header,main,footer{width:min(92%,540px);margin:auto}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 header{padding:18px 0 8px}header strong{font:bold italic 21px Arial;letter-spacing:-1px}strong em{color:#b73828}button,label{cursor:pointer;touch-action:manipulation;font:inherit;color:inherit;font-weight:750}button{background:transparent;border:0;padding:11px;border-radius:14px}button:hover,label:hover{filter:brightness(.94);text-decoration:underline}button:disabled{opacity:.5;pointer-events:none}
-#help{border:2px solid;border-radius:30px;font-size:14px;padding:8px 15px}
+#help,#screen{border:2px solid;border-radius:30px;font-size:14px;padding:8px 15px}
 h1{font:1000 italic clamp(48px,13vw,82px)/1 Arial,sans-serif;letter-spacing:-.025em;margin:12px 0 5px;-webkit-text-stroke:.008em;text-shadow:3px 4px var(--mint)}
 h1 svg{width:.8em;vertical-align:middle;margin-right:.11em;filter:drop-shadow(2px 3px var(--ink))}
 nav{display:flex;justify-content:center;margin:21px auto;gap:6px}nav span{flex:1;border:2px solid;border-radius:24px;padding:8px 0;font-weight:750;font-size:14px}nav .on{background:var(--ink);color:white;border-color:var(--ink)}.done{background:var(--mint)}
@@ -19,8 +20,26 @@ button svg{width:23px;height:23px;fill:currentColor;flex-shrink:0}#controls{max-
 dialog{border:3px solid;border-radius:20px;background:#fff6df;color:inherit;width:min(92%,430px);padding:20px}dialog::backdrop{background:#192339aa}li{text-align:left;margin:12px 0}ol{padding-left:24px}
 @media(max-height:760px){header{padding:8px 0 0}h1{font-size:48px;margin:5px}nav{margin:12px auto}#tape{max-width:320px}h2{margin-top:13px}p{margin-bottom:10px}.action{min-height:50px}}
 @media(orientation:landscape) and (max-height:820px) and (min-width:740px){main{width:min(94%,970px);display:grid;grid-template-columns:46% 49%;gap:5%;align-items:center}header,footer{width:min(94%,970px)}h1{font-size:56px}#controls{width:100%}#tape{width:92%}}
+header strong{margin-right:auto}
+#screen{display:flex;align-items:center;gap:6px;background:var(--mint);min-height:44px}
+#screen svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6}
+#screen[hidden]{display:none}
+@media(max-width:430px){#screen span{display:none}#screen{padding:10px 12px}}
+html{background:#fff6df}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+html.expanded body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.expanded header,.expanded footer{margin-block:0}
+.expanded main{margin-block:auto;padding-block:12px}
+@media(orientation:landscape) and (min-width:900px) and (min-height:650px){
+.expanded main{width:min(92%,1200px);display:grid;grid-template-columns:48% 47%;gap:5%;align-items:center}
+.expanded header,.expanded footer{width:min(92%,1200px)}
+.expanded #controls{width:100%;max-width:510px}
+.expanded #tape{width:96%;max-width:535px}
+.expanded h1{font-size:clamp(55px,6vw,80px)}
+.expanded .action{font-size:21px;min-height:64px}
+}
 </style>
-<header><strong>Twirly<em>AI</em></strong><button id="help">? &nbsp; How to play</button></header>
+<header><strong>Twirly<em>AI</em></strong><button id="screen" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg><span>Full screen</span></button><button id="help">? &nbsp; How to play</button></header>
 <main><section><h1><svg viewBox="0 0 72 48" aria-hidden="true"><path fill="#ff715e" stroke="#192339" stroke-width="4" stroke-linejoin="round" d="M4 24 35 3V23L67 3V45L35 25V45Z"/></svg>Backchat</h1>
 <nav><span>1 · Say it</span><span>2 · Copy it</span><span>3 · Reveal</span></nav>
 <svg id="tape" viewBox="0 0 440 240" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -42,9 +61,37 @@ dialog{border:3px solid;border-radius:20px;background:#fff6df;color:inherit;widt
 <label id="camera">Record a video for sound<input type="file" accept="video/*" capture="user" hidden></label></section></main>
 <footer><span id="round"></span><span>2 PLAYERS · 1 DEVICE</span></footer>
 <dialog><h2>How to play</h2><ol><li>Player 1 records a short phrase while Player 2 covers their ears.</li><li>Pass the device over. Player 2 plays the backwards recording as often as needed.</li><li>Record an imitation of the sounds, including the odd little squeaks!</li><li>Reverse the imitation and compare it with the original. Swap roles for the next round.</li></ol><p>Clips stay in memory on this device. A new round or a page reload clears them.</p><button class="action alt">Got it</button></dialog>
+<dialog id="screenHelp"><h2>Full screen unavailable</h2><p>This browser didn’t allow full screen. On iPad or iPhone, open this page in Safari, tap Share, then Add to Home Screen. Enable “Open as Web App” if shown, tap Add and launch Backchat from its icon.</p><form method="dialog"><button class="action alt">Got it</button></form></dialog>
 <script>
 const $=id=>document.getElementById(id),dialog=document.querySelector('dialog'),file=document.querySelector('input');
 $('help').onclick=()=>{stopPlay();dialog.showModal()};dialog.querySelector('button').onclick=()=>dialog.close();
+const root=document.documentElement,screenBtn=$('screen');
+const inFull=()=>document.fullscreenElement||document.webkitFullscreenElement;
+function syncScreen(){
+ const active=!!inFull(),installed=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+ root.classList.toggle('expanded',active||!!installed);
+ screenBtn.hidden=!!installed&&!active;
+ const label=active?'Exit full screen':'Full screen';
+ screenBtn.setAttribute('aria-label',label);
+ screenBtn.title=label;
+ screenBtn.querySelector('span').textContent=label;
+ screenBtn.querySelector('path').setAttribute('d',active?'M9 2V9H2M15 2V9H22M9 22V15H2M15 22V15H22':'M3 10V3H10M14 3H21V10M3 14V21H10M14 21H21V14');
+}
+function screenError(){
+ if(!inFull()&&!$('screenHelp').open)$('screenHelp').showModal()
+}
+screenBtn.onclick=async()=>{
+ try{
+ if(inFull())await (document.exitFullscreen||document.webkitExitFullscreen).call(document);
+ else await (root.requestFullscreen||root.webkitRequestFullscreen).call(root);
+ syncScreen()
+ }catch(e){screenError()}
+};
+for(const prefix of ['','webkit']){
+ document.addEventListener(prefix+'fullscreenchange',syncScreen);
+ document.addEventListener(prefix+'fullscreenerror',screenError)
+}
+syncScreen();
 let ctx,stage=0,round=1,a,b,rec,play,busy=false,heard=false,token=0;
 const icons={mic:'<rect x="8" y="1" width="8" height="14" rx="4"/><path fill="none" stroke="currentColor" stroke-width="2" d="M5 10a7 7 0 0014 0M12 17v5M8 22h8"/>',go:'<path d="M5 2L22 12 5 22Z"/>',stop:'<rect x="3" y="3" width="18" height="18" rx="3"/>',rev:'<path d="M1 12L12 3V21ZM12 12L23 3V21Z"/>'};
 function button(label,fn,style='',icon='',parent=$('actions')){
