@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Backchat 1.1 · TwirlyAI</title>
+<style>
+*{box-sizing:border-box}body{--ink:#192339;--mint:#70dfca;--red:#ff715e;margin:0;background:#fff6df;color:var(--ink);font:16px system-ui,sans-serif;text-align:center}
+header,main,footer{width:min(92%,540px);margin:auto}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{padding:18px 0 8px}header strong{font:bold italic 21px Arial;letter-spacing:-1px}strong em{color:#b73828}button,label{cursor:pointer;touch-action:manipulation;font:inherit;color:inherit;font-weight:750}button{background:transparent;border:0;padding:11px;border-radius:14px}button:hover,label:hover{filter:brightness(.94);text-decoration:underline}button:disabled{opacity:.5;pointer-events:none}
+#help{border:2px solid;border-radius:30px;font-size:14px;padding:8px 15px}
+h1{font:1000 italic clamp(48px,13vw,82px)/1 Arial,sans-serif;letter-spacing:-.025em;margin:12px 0 5px;-webkit-text-stroke:.008em;text-shadow:3px 4px var(--mint)}
+h1 svg{width:.8em;vertical-align:middle;margin-right:.11em;filter:drop-shadow(2px 3px var(--ink))}
+nav{display:flex;justify-content:center;margin:21px auto;gap:6px}nav span{flex:1;border:2px solid;border-radius:24px;padding:8px 0;font-weight:750;font-size:14px}nav .on{background:var(--ink);color:white;border-color:var(--ink)}.done{background:var(--mint)}
+#tape{width:89%;max-width:428px;margin:auto;display:block;filter:drop-shadow(4px 5px var(--ink))}
+.spin{transform-box:fill-box;transform-origin:center}.running .spin{animation:roll 2s linear infinite}.back .spin{animation-direction:reverse}@keyframes roll{to{transform:rotate(360deg)}}
+h2{font-size:clamp(25px,6vw,32px);letter-spacing:-1px;margin:22px 0 4px}p{margin:0 0 16px;line-height:1.45}
+.action{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--red);border:3px solid var(--ink);box-shadow:0 4px var(--ink);width:100%;min-height:58px;font-size:19px;margin-bottom:13px}
+.action:active{transform:translateY(3px);box-shadow:0 1px}.alt{background:var(--mint)}.plain{background:#fffdf6;font-size:16px}
+button svg{width:23px;height:23px;fill:currentColor;flex-shrink:0}#controls{max-width:440px;margin:auto}
+#msg{color:#982813;font-weight:650;margin:10px 0}label{display:inline-block;padding:10px;text-decoration:underline;font-size:14px}footer{border-top:1px solid #19233955;padding:15px 0;font:700 12px monospace;letter-spacing:1px;margin-top:14px}
+dialog{border:3px solid;border-radius:20px;background:#fff6df;color:inherit;width:min(92%,430px);padding:20px}dialog::backdrop{background:#192339aa}li{text-align:left;margin:12px 0}ol{padding-left:24px}
+@media(max-height:760px){header{padding:8px 0 0}h1{font-size:48px;margin:5px}nav{margin:12px auto}#tape{max-width:320px}h2{margin-top:13px}p{margin-bottom:10px}.action{min-height:50px}}
+@media(orientation:landscape) and (max-height:820px) and (min-width:740px){main{width:min(94%,970px);display:grid;grid-template-columns:46% 49%;gap:5%;align-items:center}header,footer{width:min(94%,970px)}h1{font-size:56px}#controls{width:100%}#tape{width:92%}}
+</style>
+<header><strong>Twirly<em>AI</em></strong><button id="help">? &nbsp; How to play</button></header>
+<main><section><h1><svg viewBox="0 0 72 48" aria-hidden="true"><path fill="#ff715e" stroke="#192339" stroke-width="4" stroke-linejoin="round" d="M4 24 35 3V23L67 3V45L35 25V45Z"/></svg>Backchat</h1>
+<nav><span>1 · Say it</span><span>2 · Copy it</span><span>3 · Reveal</span></nav>
+<svg id="tape" viewBox="0 0 440 240" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs><g id="bolt" stroke="#192339" stroke-width="2"><circle r="5" fill="#fff6df"/><path d="M-3 0H3M0-3V3"/></g>
+<g id="wheel"><circle r="29" fill="#fff6df" stroke="#192339" stroke-width="4"/><circle r="17" fill="none" stroke="#192339" stroke-width="10" stroke-dasharray="9 8.8"/><circle r="14" fill="#192339"/></g></defs>
+<g stroke="#192339" stroke-width="4"><rect x="3" y="3" width="434" height="234" rx="20" fill="#70dfca"/>
+<rect x="25" y="21" width="390" height="160" rx="12" fill="#fff6df"/>
+<path fill="#ff715e" stroke="none" d="M27 75H413V107H27Z"/><path fill="#ffc24e" stroke="none" d="M27 107H413V136H27Z"/>
+<rect x="76" y="65" width="288" height="83" fill="#303e53" rx="41"/>
+<rect x="156" y="85" width="128" height="43" fill="#152035" rx="6"/>
+<path d="M66 236 82 195H358L374 236Z" fill="#54bfaf"/>
+<circle cx="112" cy="218" r="9" fill="#fff6df"/><circle cx="328" cy="218" r="9" fill="#fff6df"/><path d="M150 215H290M150 224H290"/></g>
+<use href="#bolt" x="16" y="16"/><use href="#bolt" x="424" y="16"/><use href="#bolt" x="16" y="224"/><use href="#bolt" x="424" y="224"/>
+<g transform="translate(118 106)"><use class="spin" href="#wheel"/></g><g transform="translate(322 106)"><use class="spin" href="#wheel"/></g>
+<path id="wave" stroke="#70dfca" stroke-width="3" stroke-linecap="round"/>
+<g fill="#192339" font-family="monospace" font-weight="bold" font-size="16"><text id="side" x="44" y="49"></text><text x="396" y="49" text-anchor="end" id="timer"></text><text id="status" x="220" y="170" text-anchor="middle" letter-spacing="2" font-size="14"></text></g></svg></section>
+<section id="controls"><div aria-live="polite"><h2 id="title"></h2><p id="hint"></p></div><div id="actions"></div><div id="msg" role="alert"></div>
+<label id="import">Use an audio file<input type="file" accept="audio/*,.m4a,.wav,.mp3" hidden></label>
+<label id="camera">Record a video for sound<input type="file" accept="video/*" capture="user" hidden></label></section></main>
+<footer><span id="round"></span><span>2 PLAYERS · 1 DEVICE</span></footer>
+<dialog><h2>How to play</h2><ol><li>Player 1 records a short phrase while Player 2 covers their ears.</li><li>Pass the device over. Player 2 plays the backwards recording as often as needed.</li><li>Record an imitation of the sounds, including the odd little squeaks!</li><li>Reverse the imitation and compare it with the original. Swap roles for the next round.</li></ol><p>Clips stay in memory on this device. A new round or a page reload clears them.</p><button class="action alt">Got it</button></dialog>
+<script>
+const $=id=>document.getElementById(id),dialog=document.querySelector('dialog'),file=document.querySelector('input');
+$('help').onclick=()=>{stopPlay();dialog.showModal()};dialog.querySelector('button').onclick=()=>dialog.close();
+let ctx,stage=0,round=1,a,b,rec,play,busy=false,heard=false,token=0;
+const icons={mic:'<rect x="8" y="1" width="8" height="14" rx="4"/><path fill="none" stroke="currentColor" stroke-width="2" d="M5 10a7 7 0 0014 0M12 17v5M8 22h8"/>',go:'<path d="M5 2L22 12 5 22Z"/>',stop:'<rect x="3" y="3" width="18" height="18" rx="3"/>',rev:'<path d="M1 12L12 3V21ZM12 12L23 3V21Z"/>'};
+function button(label,fn,style='',icon='',parent=$('actions')){
+ let el=document.createElement('button');el.className=style;el.innerHTML=(icon?'<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[icon]+'</svg>':'')+label;el.onclick=fn;parent.append(el);return el
+}
+function wave(data){
+ let d='';for(let i=0;i<24;i++){let h=data?Math.max(1,Math.min(16,Math.abs(data[i])*75)):1+Math.abs(Math.sin(i*.72)*Math.cos(i*.19))*13;d+='M'+(162+i*5)+' '+(106-h)+'v'+(2*h)}
+ $('wave').setAttribute('d',d)
+}
+function clock(s){$('timer').textContent=s.toFixed(1)+' / 10s'}
+function draw(){
+ let i=stage<2?0:stage<4?1:2;
+ document.querySelectorAll('nav span').forEach((el,j)=>el.className=j===i?'on':j<i?'done':'');
+ $('side').textContent=(i===0?'A · PLAYER 1':'B · PLAYER 2');
+ $('round').textContent='ROUND '+String(round).padStart(2,'0');
+ $('title').textContent=['Say a secret phrase','Happy with that?','Copy the sound','Ready for the reveal?','How close was it?'][stage];
+ $('hint').textContent=['Player 2, cover your ears! Player 1, record up to 10 seconds.','Check your recording, then hand the device to Player 2.',heard?'Record yourself mimicking exactly what you heard.':'Player 2, listen to the backwards phrase.','Flip your imitation backwards to hear the result.','Listen to both clips, then swap roles.'][stage];
+ $('actions').replaceChildren();$('msg').textContent='';$('import').hidden=true;$('import').style.display='none';
+ $('camera').style.display='none';
+ $('help').disabled=!!rec||busy;
+ $('tape').setAttribute('class',(rec||play?'running ':'')+(play?.reverse?'back':''));
+ $('status').textContent=rec?'● RECORDING':play?play.name:busy?'GETTING READY…':['READY','PHRASE SAVED','YOUR TURN','COPY SAVED','REVEALED'][stage];
+ clock(play||rec?0:(i===0?a:b)?.duration||0);wave();
+ if(busy){button('Cancel',()=>{token++;busy=false;draw()},'action plain');return}
+ if(rec){button('Stop recording',()=>finish(),'action','stop');return}
+ if(play){button('Stop playback',stopPlay,'action alt','stop');return}
+ if(stage===0||stage===2){
+ if(stage===2)button('Play backwards',()=>listen(a,true,'BACKWARDS'),'action alt','rev');
+ if(!stage||heard){button(stage?'Record your copy':'Record phrase',record,'action','mic');$('import').hidden=false;$('import').style.display='inline-block'}
+ if(stage===2)button('Back to Player 1',()=>{stage=1;draw()})
+ }else if(stage===1){
+ button('Pass to Player 2',()=>{stage=2;heard=false;draw()},'action alt');
+ button('Listen to original',()=>listen(a,false,'ORIGINAL'),'action plain','go');button('Record again',()=>{stage=0;a=null;draw()})
+ }else if(stage===3){
+ button('Reverse my copy',()=>{stage=4;listen(b,true,'REVEAL')},'action','rev');
+ button('Try again',retry)
+ }else{
+ button('Play reversed copy',()=>listen(b,true,'REVEAL'),'action alt','go');
+ button('Play original',()=>listen(a,false,'ORIGINAL'),'action plain','go');
+ button('Next round',()=>{a=b=null;round++;stage=0;heard=false;draw()},'action');button('Try again',retry)
+ }
+}
+function retry(){b=null;stage=2;draw()}
+function error(message){busy=false;draw();if(stage===0||stage===2)$('camera').style.display='inline-block';$('msg').textContent=message}
+async function audio(){
+ if(!ctx||ctx.state==='closed')ctx=new (window.AudioContext||window.webkitAudioContext)();
+ if(ctx.state!=='running')await ctx.resume()
+}
+function stopPlay(){if(play){let p=play;play=null;p.src.onended=null;p.src.stop();p.src.disconnect();draw()}}
+async function listen(buf,reverse,name){
+ let id=++token;busy=true;draw();
+ try{await audio();if(id!==token)return;
+ let src=ctx.createBufferSource();if(reverse){let rev=ctx.createBuffer(1,buf.length,buf.sampleRate);rev.getChannelData(0).set(buf.getChannelData(0));rev.getChannelData(0).reverse();src.buffer=rev}else src.buffer=buf;
+ src.connect(ctx.destination);src.onended=()=>{if(play?.src!==src)return;src.disconnect();play=null;if(stage===2)heard=true;draw()};
+ src.start();busy=false;play={src,reverse,name,start:ctx.currentTime};draw();tick()
+ }catch(e){if(id===token){play=null;error('Playback failed. Tap play to try again.')}}}
+function tick(){
+ if(!play)return;let t=ctx.currentTime-play.start,buf=play.src.buffer;clock(Math.min(t,buf.duration));let data=buf.getChannelData(0),n=Math.floor(t*buf.sampleRate);wave(Array.from({length:24},(_,i)=>data[n+i*21]||0));requestAnimationFrame(tick)
+}
+function release(s){s?.getTracks().forEach(t=>t.stop())}
+function micError(e){
+ let name=e?.name||'Unavailable';
+ if(window.top!==window.self)return error('Microphone unavailable inside this viewer ('+name+'). Open the hosted game directly in Safari, or use a short video below. Only the sound is used.');
+ if(!isSecureContext)return error('Open the game over HTTPS to record, or choose a clip below.');
+ if(name==='NotAllowedError')return error('Microphone access denied. Allow microphone access for this site in your browser settings and try again.');
+ if(name==='NotReadableError')return error('Microphone busy. Close other recording apps and try again.');
+ error('Could not start audio ('+name+'). Try a voice memo or a short video below.');
+}
+async function record(){
+ const policy=document.permissionsPolicy||document.featurePolicy;
+ if(policy?.allowsFeature && policy.allowsFeature('microphone')===false)return micError({name:'Blocked by page policy'});
+ if(!navigator.mediaDevices?.getUserMedia)return micError();
+ let id=++token,stream;busy=true;draw();
+ try{
+ await audio();if(id!==token)return;
+ stream=await navigator.mediaDevices.getUserMedia({audio:true});
+ if(id!==token){release(stream);return}
+ await audio();if(id!==token){release(stream);return}
+ let input=ctx.createMediaStreamSource(stream),node=ctx.createScriptProcessor(2048,1,1),data=new Float32Array(ctx.sampleRate*10);
+ let r=rec={stream,input,node,data,n:0};busy=false;draw();
+ node.onaudioprocess=e=>{
+ if(rec!==r)return;
+ let chunk=e.inputBuffer.getChannelData(0);data.set(chunk.subarray(0,data.length-r.n),r.n);r.n=Math.min(data.length,r.n+chunk.length);
+ clock(r.n/ctx.sampleRate);wave(Array.from({length:24},(_,i)=>chunk[i*80]));
+ if(r.n===data.length)finish()
+ };
+ input.connect(node);node.connect(ctx.destination);
+ stream.getAudioTracks()[0].onended=()=>{if(rec===r)finish()};
+ r.timeout=setTimeout(()=>{if(rec===r)finish()},11000)
+ }catch(e){release(stream);if(id===token){rec=null;micError(e)}}}
+function finish(){
+ let r=rec;if(!r)return;rec=null;clearTimeout(r.timeout);r.node.onaudioprocess=null;r.input.disconnect();r.node.disconnect();release(r.stream);
+ save(r.data.subarray(0,r.n),ctx.sampleRate)
+}
+function save(data,rate){
+ busy=false;let peak=0;for(let x of data)peak=Math.max(peak,Math.abs(x));
+ if(peak<.002||data.length<rate*.18)return error('Too quiet or too short. Move closer and try again.');
+ let start=0,end=data.length,threshold=Math.max(.001,peak*.016);
+ while(Math.abs(data[start])<threshold)start++;while(Math.abs(data[end-1])<threshold)end--;
+ start=Math.max(0,start-Math.round(rate*.12));end=Math.min(data.length,end+Math.round(rate*.12));
+ let buf=ctx.createBuffer(1,end-start,rate),out=buf.getChannelData(0),gain=Math.min(8,.94/peak);
+ for(let i=0;i<out.length;i++)out[i]=data[start+i]*gain;
+ if(stage===0)a=buf;else b=buf;stage++;draw()
+}
+file.onchange=$('camera').querySelector('input').onchange=async(event)=>{
+ let file=event.target;
+ let f=file.files[0];file.value='';if(!f)return;
+ if(f.size>65000000)return error('Choose a short clip under 65 MB.');
+ let id=++token;busy=true;draw();
+ try{await audio();let buf=await ctx.decodeAudioData(await f.arrayBuffer());if(id!==token)return;
+ if(buf.duration>10.05)return error('Choose a clip of 10 seconds or less.');
+ save(buf.getChannelData(0).subarray(0,buf.sampleRate*10),buf.sampleRate)
+ }catch(e){if(id===token)error('Couldn’t extract the sound. Try an M4A recording from Voice Memos.')}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopPlay();if(rec)finish();if(busy){token++;busy=false;draw()}}});
+draw()
+</script></html>
