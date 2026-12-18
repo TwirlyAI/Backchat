@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Backchat">
-<title>Backchat 1.2 · TwirlyAI</title>
+<title>Backchat 1.3 · TwirlyAI</title>
 <style>
 *{box-sizing:border-box}body{--ink:#192339;--mint:#70dfca;--red:#ff715e;margin:0;background:#fff6df;color:var(--ink);font:16px system-ui,sans-serif;text-align:center}
 header,main,footer{width:min(92%,540px);margin:auto}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -143,7 +143,7 @@ async function audio(){
 function stopPlay(){if(play){let p=play;play=null;p.src.onended=null;p.src.stop();p.src.disconnect();draw()}}
 async function listen(buf,reverse,name){
  let id=++token;busy=true;draw();
- try{await audio();if(id!==token)return;
+ try{audioMode("playback");await audio();if(id!==token)return;
  let src=ctx.createBufferSource();if(reverse){let rev=ctx.createBuffer(1,buf.length,buf.sampleRate);rev.getChannelData(0).set(buf.getChannelData(0));rev.getChannelData(0).reverse();src.buffer=rev}else src.buffer=buf;
  src.connect(ctx.destination);src.onended=()=>{if(play?.src!==src)return;src.disconnect();play=null;if(stage===2)heard=true;draw()};
  src.start();busy=false;play={src,reverse,name,start:ctx.currentTime};draw();tick()
@@ -151,7 +151,13 @@ async function listen(buf,reverse,name){
 function tick(){
  if(!play)return;let t=ctx.currentTime-play.start,buf=play.src.buffer;clock(Math.min(t,buf.duration));let data=buf.getChannelData(0),n=Math.floor(t*buf.sampleRate);wave(Array.from({length:24},(_,i)=>data[n+i*21]||0));requestAnimationFrame(tick)
 }
-function release(s){s?.getTracks().forEach(t=>t.stop())}
+function audioMode(type){
+ try{if(navigator.audioSession)navigator.audioSession.type=type}catch{}
+}
+function release(s){
+ s?.getTracks().forEach(t=>t.stop());
+ if(!rec)audioMode('playback')
+}
 function micError(e){
  let name=e?.name||'Unavailable';
  if(window.top!==window.self)return error('Microphone unavailable inside this viewer ('+name+'). Open the hosted game directly in Safari, or use a short video below. Only the sound is used.');
@@ -166,8 +172,8 @@ async function record(){
  if(!navigator.mediaDevices?.getUserMedia)return micError();
  let id=++token,stream;busy=true;draw();
  try{
- await audio();if(id!==token)return;
- stream=await navigator.mediaDevices.getUserMedia({audio:true});
+ audioMode('auto');await audio();if(id!==token)return;
+ stream=await navigator.mediaDevices.getUserMedia({audio:{autoGainControl:{ideal:true},noiseSuppression:{ideal:true}}});
  if(id!==token){release(stream);return}
  await audio();if(id!==token){release(stream);return}
  let input=ctx.createMediaStreamSource(stream),node=ctx.createScriptProcessor(2048,1,1),data=new Float32Array(ctx.sampleRate*10);
@@ -181,19 +187,39 @@ async function record(){
  input.connect(node);node.connect(ctx.destination);
  stream.getAudioTracks()[0].onended=()=>{if(rec===r)finish()};
  r.timeout=setTimeout(()=>{if(rec===r)finish()},11000)
- }catch(e){release(stream);if(id===token){rec=null;micError(e)}}}
+  }catch(e){if(rec?.stream===stream&&rec){rec.node.onaudioprocess=null;rec.input.disconnect();rec.node.disconnect();rec=null}
+ release(stream);if(id===token)micError(e)}}
 function finish(){
  let r=rec;if(!r)return;rec=null;clearTimeout(r.timeout);r.node.onaudioprocess=null;r.input.disconnect();r.node.disconnect();release(r.stream);
  save(r.data.subarray(0,r.n),ctx.sampleRate)
 }
+// Measure short stretches of speech so a single tap cannot set the volume.
+function voiceLevel(data,rate){
+ const levels=[],step=Math.round(rate*.03);
+ for(let i=0;i<data.length;i+=step){
+  const end=Math.min(data.length,i+step);
+  let power=0;
+  for(let j=i;j<end;j++)power+=data[j]*data[j];
+  levels.push(Math.sqrt(power/(end-i)))
+ }
+ levels.sort((x,y)=>y-x);
+ const reference=levels[Math.min(2,levels.length-1)];
+ const active=levels.filter(x=>x>=Math.max(.00035,reference*.1));
+ return active[Math.floor(active.length*.2)]||0
+}
 function save(data,rate){
  busy=false;let peak=0;for(let x of data)peak=Math.max(peak,Math.abs(x));
- if(peak<.002||data.length<rate*.18)return error('Too quiet or too short. Move closer and try again.');
- let start=0,end=data.length,threshold=Math.max(.001,peak*.016);
+ const level=voiceLevel(data,rate);
+ if(!level||peak<.002||data.length<rate*.18)return error('Too quiet or too short. Move closer and try again.');
+ let start=0,end=data.length,threshold=Math.max(.0004,Math.min(peak*.016,level*.12));
  while(Math.abs(data[start])<threshold)start++;while(Math.abs(data[end-1])<threshold)end--;
  start=Math.max(0,start-Math.round(rate*.12));end=Math.min(data.length,end+Math.round(rate*.12));
- let buf=ctx.createBuffer(1,end-start,rate),out=buf.getChannelData(0),gain=Math.min(8,.94/peak);
- for(let i=0;i<out.length;i++)out[i]=data[start+i]*gain;
+ let buf=ctx.createBuffer(1,end-start,rate),out=buf.getChannelData(0),gain=Math.min(64,Math.max(.94/peak,.215/level));
+ // Leave ordinary samples linear and smoothly limit the loudest peaks.
+ for(let i=0;i<out.length;i++){
+  const x=data[start+i]*gain,m=Math.abs(x);
+  out[i]=m<=.86?x:Math.sign(x)*(.86+.1*Math.tanh((m-.86)/.1))
+ }
  if(stage===0)a=buf;else b=buf;stage++;draw()
 }
 file.onchange=$('camera').querySelector('input').onchange=async(event)=>{
